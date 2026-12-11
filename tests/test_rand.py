@@ -1,4 +1,6 @@
-from src.rand import random_point_in_sphere
+import pytest
+
+from src.rand import rand, randint, random_bytes, random_point_in_sphere, seed
 
 
 def test_random_point_in_sphere_returns_n_coordinates():
@@ -23,3 +25,29 @@ def test_random_point_in_sphere_rejects_non_positive_dimensions():
         assert False, "Expected ValueError for non-positive dimensions"
     except ValueError as exc:
         assert str(exc) == "n must be greater than 0"
+
+
+def test_rand_returns_float_in_unit_interval():
+    value = rand()
+    assert 0.0 <= value < 1.0
+
+
+def test_randint_within_inclusive_bounds():
+    assert 1 <= randint(1, 6) <= 6
+
+
+def test_randint_rejects_empty_range():
+    with pytest.raises(ValueError):
+        randint(2, 1)
+
+
+def test_seed_reproducibility():
+    seed(42)
+    a = rand()
+    seed(42)
+    b = rand()
+    assert a == b
+
+
+def test_random_bytes_length():
+    assert len(random_bytes(16)) == 16
